@@ -277,7 +277,6 @@ document.addEventListener("click",function(ev){
   var row=t.closest(".row");
   if(t.id==="themeBtn"){var d=document.documentElement.getAttribute("data-theme")==="dark";document.documentElement.setAttribute("data-theme",d?"light":"dark");localStorage.setItem("drs-theme",d?"light":"dark");return;}
   if(t.id==="refreshBtn"){localStorage.removeItem("drs-feed");location.reload();return;}
-  if(t.classList.contains("chips")||t.parentNode.classList.contains("chips")){return;}
   if(t.dataset&&t.dataset.f){document.querySelectorAll(".chips button").forEach(function(b){b.classList.toggle("on",b===t);});S.filter=t.dataset.f;render();return;}
   if(!row){return;}
   var p=postByPath(row.dataset.path); if(!p){return;}

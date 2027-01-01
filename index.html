@@ -250,11 +250,11 @@ function drawVideos(row,p){
 }
 
 /* ---------- saving ---------- */
-function code(){return localStorage.getItem("drs-code")||"";}
+function code(){try{return localStorage.getItem("drs-code")||"";}catch(e){return "";}}
 function askCode(){
   return new Promise(function(res){
     var g=$("#gate");g.classList.add("open");$("#gateInput").value="";$("#gateMsg").textContent="";
-    $("#gateOk").onclick=function(){var v=$("#gateInput").value.trim();if(!v){return;}localStorage.setItem("drs-code",v);g.classList.remove("open");res(v);};
+    $("#gateOk").onclick=function(){var v=$("#gateInput").value.trim();if(!v){return;}try{localStorage.setItem("drs-code",v);}catch(e){}g.classList.remove("open");res(v);};
   });
 }
 function save(p){
@@ -265,8 +265,11 @@ function save(p){
       return true;
     });
   }
-  return put(code()).catch(function(e){
+  var c=code();
+  if(!c){return askCode().then(put);}
+  return put(c).catch(function(e){
     if(e.message!=="code"){throw e;}
+    try{localStorage.removeItem("drs-code");}catch(x){}
     return askCode().then(put);
   });
 }

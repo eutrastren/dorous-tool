@@ -210,11 +210,14 @@ function hasSum(p){
   if(p.known){return p.hasSummary;}
   return !!(S.flags.hasSummary&&S.flags.hasSummary[p.path]);
 }
-function render(){
-  if(S.loading){return;}
+function stats(){
   var nv=S.posts.filter(function(p){return !p.videos.length;}).length;
   var ns=S.posts.filter(function(p){return !hasSum(p);}).length;
   $("#stats").innerHTML="<span>الدروس: <b>"+S.posts.length+"</b></span><span>بلا فيديو: <b>"+nv+"</b></span><span>بلا ملخص: <b>"+ns+"</b></span>";
+}
+function render(){
+  if(S.loading){return;}
+  stats();
   var list=visible(), h="";
   if(!list.length){h='<div class="empty">لا شيء هنا.</div>';}
   for(var i=0;i<list.length&&i<400;i++){
@@ -289,7 +292,7 @@ document.addEventListener("click",function(ev){
     if(!id){msg.className="msg err";msg.textContent="رابط يوتيوب غير صالح.";return;}
     if(p.videos.indexOf(id)<0){p.videos.push(id);}
     msg.className="msg";msg.textContent="جارٍ الحفظ…";
-    save(p).then(function(){msg.className="msg ok";msg.textContent="تم الحفظ. سيظهر المشغّل في صفحة الدرس.";inp.value="";drawVideos(row,p);refreshBadges(row,p);})
+    save(p).then(function(){msg.className="msg ok";msg.textContent="تم الحفظ. سيظهر المشغّل في صفحة الدرس.";inp.value="";drawVideos(row,p);refreshBadges(row,p);stats();})
       .catch(function(){msg.className="msg err";msg.textContent="لم يتم الحفظ. تحقّق من الكود.";p.videos=p.videos.filter(function(x){return x!==id;});drawVideos(row,p);});
     return;
   }
@@ -297,7 +300,7 @@ document.addEventListener("click",function(ev){
     var vid=t.dataset.del;
     p.videos=p.videos.filter(function(x){return x!==vid;});
     var msg2=row.querySelector(".editor .msg");
-    save(p).then(function(){drawVideos(row,p);refreshBadges(row,p);if(msg2){msg2.className="msg ok";msg2.textContent="تم الحذف.";}})
+    save(p).then(function(){drawVideos(row,p);refreshBadges(row,p);stats();if(msg2){msg2.className="msg ok";msg2.textContent="تم الحذف.";}})
       .catch(function(){p.videos.push(vid);drawVideos(row,p);if(msg2){msg2.className="msg err";msg2.textContent="لم يتم الحذف.";}});
     return;
   }

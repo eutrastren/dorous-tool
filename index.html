@@ -145,7 +145,7 @@ function loadFeed(){
       .catch(function(){ if(out.length){finish();} else {fail();} });
   }
   function finish(){
-    S.posts=out; S.loading=false;
+    S.posts=out; S.loading=false; applyMap();
     try{localStorage.setItem("drs-feed",JSON.stringify({t:Date.now(),posts:out}));}catch(e){}
     buildSelects(); render(); maybeFillFlags();
   }
@@ -160,10 +160,12 @@ function toPost(e){
   var p=parse(labels,title);
   return {id:(e.id.$t||"").split("post-")[1]||"",path:pathOf(link),url:link,title:title,labels:labels,published:(e.published&&e.published.$t)||"",subject:p.subject,level:p.level,week:p.week,videos:[]};
 }
+function applyMap(){
+  S.posts.forEach(function(p){var d=S.map[key(p.path)];p.videos=(d&&d.ids)||[];});
+}
 function loadMap(){
   return fetch(DB+"/lv.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():{};}).then(function(m){
-    S.map=m||{};
-    S.posts.forEach(function(p){var d=S.map[key(p.path)];p.videos=(d&&d.ids)||[];});
+    S.map=m||{}; applyMap();
   }).catch(function(){});
 }
 function loadFlags(){
